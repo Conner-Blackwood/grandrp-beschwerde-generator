@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DE03 | Spielerbeschwerde Vorlage</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://unpkg.com/vue@3"></script>
+  <style>
+    body {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    #app {
+      margin-top: 5vh;
+      flex: 1;
+    }
+    .form-control, .form-control:focus {
+      background-color: #2c2c2c;
+      color: #ffffff;
+      border-color: #444;
+    }
+    .form-label {
+      color: #ffffff;
+    }
+    textarea {
+      font-family: monospace;
+      background-color: #2c2c2c;
+      color: #ffffff;
+    }
+    .footer {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #888;
+      margin-top: auto;
+      padding: 15px 0;
+    }
+    .headline {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: #0fccce;
+    }
+    .subline {
+      text-align: center;
+      font-size: 1rem;
+      color: #bbb;
+      margin-bottom: 2rem;
+    }
+    ::placeholder {
+      color: #aaa;
+    }
+    .note-field::placeholder {
+      color: #bbb;
+      opacity: 0.6;
+    }
+    .btn-orange {
+      background-color: #FF7F00;
+      color: #ffffff;
+      border-color: #FF7F00;
+    }
+    .btn-orange:hover {
+      background-color: #e76e00;
+      border-color: #e76e00;
+      color: #ffffff;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-fill {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app" class="container">
+    <div class="headline">DE03 | Spielerbeschwerde Vorlage</div>
+    <div class="subline">Vorlagengenerator für das Erstellen von Spielerbeschwerden gemäß DE03-Regelungen</div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <form @input="updateOutput">
+
+          <div class="mb-3">
+            <label class="form-label">Deine ID</label>
+            <input type="text" class="form-control" v-model="myId">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">ID der beschuldigten Person(en)</label>
+            <input type="text" class="form-control" v-model="targetId">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Proof (Link)</label>
+            <textarea class="form-control" rows="3" v-model="proof"></textarea>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" v-model="autoExplanation" id="autoExp">
+            <label class="form-check-label" for="autoExp">
+              Erklärung automatisch setzen ("Der Clip ist selbsterklärend")
+            </label>
+          </div>
+
+          <div class="mb-3" v-if="!autoExplanation">
+            <label class="form-label">Erklärung</label>
+            <textarea class="form-control" rows="4" v-model="explanation"></textarea>
+          </div>
+
+          <button class="btn"
+                  :class="resetClicked ? 'btn-success' : 'btn-danger text-white'"
+                  type="button"
+                  @click="resetForm">
+            {{ resetClicked ? 'Zurückgesetzt!' : 'Zurücksetzen' }}
+          </button>
+
+        </form>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Vorschau:</label>
+        <textarea class="form-control mb-3" rows="12" readonly :value="output"></textarea>
+
+        <div class="btn-row mb-3">
+          <button class="btn"
+                  :class="copied ? 'btn-success' : 'btn-primary'"
+                  @click="copyToClipboard">
+            {{ copied ? 'Kopiert!' : 'Kopieren' }}
+          </button>
+
+          <a href="https://gta5grand.com/forum/forums/235/post-thread"
+             target="_blank"
+             class="btn btn-orange btn-fill">
+            Link zum Posten einer Spielerbeschwerde
+          </a>
+        </div>
+
+        <textarea class="form-control mb-3 note-field"
+                  rows="12"
+                  v-model="notes"
+                  placeholder="Schmierzettel..."></textarea>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Made by Conner Blackwood ©</div>
+    <div>
+      Bei Fragen oder Vorschlägen kontaktiert gerne Conner hier →
+      <a href="https://fakecrime.bio/conner" target="_blank" style="text-decoration: none;">
+        [Kontaktiere Conner]
+      </a>
+    </div>
+    <div>Version 1.3</div>
+  </div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      myId: '',
+      targetId: '',
+      proof: '',
+      explanation: '',
+      autoExplanation: false,
+      copied: false,
+      resetClicked: false,
+      notes: ''
+    };
+  },
+  computed: {
+    output() {
+      const explanationText = this.autoExplanation
+        ? "Der Clip ist selbsterklärend"
+        : this.explanation;
+
+      return `[B]Deine ID:[/B] ${this.myId}
+[B]ID der beschuldigten Person*en:[/B] ${this.targetId}
+[B]Proof in Form von Videomaterial oder Bildern:[/B]
+${this.proof}
+[B]Wie ist die Situation zustande gekommen und was ist passiert?[/B]
+${explanationText}`;
+    }
+  },
+  methods: {
+    updateOutput() {},
+    copyToClipboard() {
+      navigator.clipboard.writeText(this.output).then(() => {
+        this.copied = true;
+        setTimeout(() => this.copied = false, 1500);
+      });
+    },
+    resetForm() {
+      this.myId = '';
+      this.targetId = '';
+      this.proof = '';
+      this.explanation = '';
+      this.resetClicked = true;
+      setTimeout(() => this.resetClicked = false, 1500);
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
